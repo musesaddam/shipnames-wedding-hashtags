@@ -1,0 +1,22 @@
+name: unzip
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p _x
+          for z in *.zip; do unzip -o "$z" -d _x; done
+          if [ -f _x/index.html ]; then cp -a _x/. .; else d=$(find _x -maxdepth 3 -name index.html | head -1); cp -a $(dirname "$d")/. .; fi
+          rm -rf _x *.zip
+          sed -i -e 's|shipnames-wedding-hashtags\([a-z]\)|shipnames-wedding-hashtags/\1|g' -e 's|shipnames-wedding-hashtags</loc>|shipnames-wedding-hashtags/</loc>|g' sitemap.xml robots.txt || true
+          ls -la
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m Extract || echo none
+          git push
