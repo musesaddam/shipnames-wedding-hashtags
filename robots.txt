@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://musesaddam.github.io/shipnames-wedding-hashtags/sitemap.xml
